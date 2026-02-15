@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Veille Stratégique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg0:#111a2e;--bg1:#162036;--bg2:#1f2f4d;--bg3:#304868;
+  --gl1:rgba(255,255,255,.04);--gl2:rgba(255,255,255,.07);--gl3:rgba(255,255,255,.11);
+  --t1:#ffffff;--t2:#e2e8f0;--t3:#a8b8d0;--t4:#7b8fad;
+  --v:#34d399;--vD:#10b981;--vBg:rgba(52,211,153,.12);--vBr:rgba(52,211,153,.35);
+  --g:#fbbf24;--gD:#f59e0b;--gBg:rgba(251,191,36,.12);
+  --r:#f87171;--rBg:rgba(248,113,113,.1);
+  --a:#fb923c;--aBg:rgba(251,146,60,.1);
+  --b:#60a5fa;--bBg:rgba(96,165,250,.12);
+  --p:#a78bfa;--pBg:rgba(167,139,250,.1);
+  --cyan:#22d3ee;
+  --brd:rgba(255,255,255,.09);--brd2:rgba(255,255,255,.16);
+  --fs:'Inter',system-ui,sans-serif;--fm:'IBM Plex Mono',monospace;--fd:'Playfair Display',serif;
+  --rad:12px;--shadow:0 4px 20px rgba(0,0,0,.35);--glass:blur(16px);
+}
+html,body{height:100%;font-family:var(--fs);background:var(--bg0);color:var(--t1);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.6}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--v);color:#000}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+button{font-family:var(--fs);cursor:pointer;border:none;background:none;color:inherit}
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 15% 15%,rgba(52,211,153,.04),transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(96,165,250,.03),transparent 55%);pointer-events:none;z-index:0}
+
+/* ══ LAYOUT ══ */
+.shell{display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;z-index:1}
+
+/* ══ HEADER ══ */
+.hdr{background:rgba(20,29,51,.92);backdrop-filter:var(--glass);border-bottom:1px solid var(--brd);padding:0 24px;height:60px;display:flex;align-items:center;gap:16px;flex-shrink:0;position:relative;z-index:20}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--v),var(--b),var(--p),var(--v));background-size:300%;animation:hg 8s linear infinite}
+@keyframes hg{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.hdr-icon{font-size:22px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 4px rgba(16,185,129,.4))}50%{filter:drop-shadow(0 0 10px rgba(16,185,129,.7))}}
+.hdr-t{font-family:var(--fd);font-size:18px;font-weight:700;letter-spacing:.5px}
+.hdr-sub{font-family:var(--fm);font-size:10px;color:var(--t4);letter-spacing:1px;text-transform:uppercase}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+.hdr-live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--t3);font-family:var(--fm)}
+.hdr-dot{width:7px;height:7px;border-radius:50%;background:var(--v);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr-src{font-size:10px;color:var(--t4);font-family:var(--fm)}
+.btn-refresh{background:var(--gl2);border:1px solid var(--brd);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:6px;transition:.2s}
+.btn-refresh:hover{background:var(--vBg);border-color:var(--vBr);color:var(--v)}
+.btn-refresh.loading{pointer-events:none;opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.btn-refresh.loading .ri{animation:spin 1s linear infinite}
+
+/* ══ TICKER ══ */
+.ticker{background:#fff5f5;border-bottom:2px solid #e53e3e;height:44px;display:flex;align-items:center;overflow:hidden;flex-shrink:0}
+.ticker-label{background:linear-gradient(135deg,#e53e3e,#c53030);color:#fff;font-size:12px;font-weight:800;padding:0 18px;height:100%;display:flex;align-items:center;white-space:nowrap;letter-spacing:1.5px;text-transform:uppercase;flex-shrink:0}
+.ticker-track{flex:1;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}
+.ticker-inner{display:flex;white-space:nowrap;animation:scroll var(--speed,60s) linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+.ticker-item{padding:0 32px;font-size:14px;color:#b91c1c;font-weight:700;border-right:1px solid rgba(229,62,62,.12)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══ NAV TABS ══ */
+.tabs-wrap{background:rgba(20,29,51,.88);backdrop-filter:var(--glass);border-bottom:1px solid var(--brd);flex-shrink:0;overflow-x:auto;display:flex;align-items:center;padding:0 16px;gap:2px;height:42px}
+.tab{padding:8px 14px;font-size:12px;font-weight:600;color:var(--t4);border-radius:8px 8px 0 0;white-space:nowrap;transition:.2s;border-bottom:2px solid transparent}
+.tab:hover{color:var(--t2);background:var(--gl1)}
+.tab.on{color:var(--v);background:var(--gl2);border-bottom-color:var(--v)}
+.tab-sep{width:1px;height:20px;background:var(--brd);margin:0 4px;flex-shrink:0}
+.tab-grp{font-size:9px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:1.5px;padding:0 6px;flex-shrink:0}
+
+/* ══ MAIN ══ */
+.main{flex:1;overflow-y:auto;padding:20px 24px 40px;scroll-behavior:smooth}
+
+/* ══ CARDS ══ */
+.cd{background:var(--gl1);border:1px solid var(--brd);border-radius:var(--rad);margin-bottom:16px;overflow:hidden}
+.cd-h{padding:14px 18px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cd-t{font-weight:700;font-size:14px;color:#ffffff}
+.cd-c{font-family:var(--fm);font-size:11px;color:var(--t4)}
+.cd-body{max-height:500px;overflow-y:auto}
+
+.gcard{background:var(--gl1);border:1px solid var(--brd);border-radius:var(--rad);padding:16px;transition:.2s}
+.gcard:hover{transform:translateY(-2px);border-color:var(--brd2);box-shadow:var(--shadow)}
+
+/* ══ NEWS ITEMS ══ */
+.ni{display:block;padding:12px 18px;border-bottom:1px solid var(--brd);transition:.15s}
+.ni:hover{background:var(--gl2)}
+.ni-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.ni-dot{width:6px;height:6px;border-radius:50%;background:var(--v);flex-shrink:0}
+.ni-src{font-family:var(--fm);font-size:11px;color:var(--t3);font-weight:600}
+.ni-cr{font-family:var(--fm);font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600}
+.ni-cr.t1{background:rgba(16,185,129,.15);color:var(--v)}
+.ni-cr.t2{background:var(--bBg);color:var(--b)}
+.ni-cr.t3{background:var(--gl2);color:var(--t3)}
+.ni-time{font-family:var(--fm);font-size:10px;color:var(--t4);margin-left:auto}
+.ni-title{font-size:14px;font-weight:600;color:#ffffff;line-height:1.4}
+.ni-desc{font-size:12px;color:var(--t3);margin-top:3px;line-height:1.5}
+.ni-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.ni-tag{font-size:9px;font-weight:700;background:var(--gl3);color:var(--t3);padding:1px 7px;border-radius:4px;letter-spacing:.3px}
+
+/* ══ SEARCH ══ */
+.srch-wrap{position:relative;margin-bottom:20px}
+.srch{display:flex;gap:8px}
+.srch input{flex:1;background:var(--gl2);border:1px solid var(--brd);border-radius:10px;padding:12px 18px 12px 42px;color:var(--t1);font-size:14px;font-family:var(--fs);outline:none;transition:.3s}
+.srch input:focus{border-color:var(--vBr);box-shadow:0 0 0 3px rgba(16,185,129,.1)}
+.srch input::placeholder{color:var(--t4)}
+.srch-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--t4);pointer-events:none;z-index:2}
+.srch button{background:linear-gradient(135deg,var(--v),var(--vD));color:#000;font-weight:700;padding:0 22px;border-radius:10px;font-size:13px;transition:.2s;white-space:nowrap}
+.srch button:hover{transform:scale(1.02);box-shadow:0 4px 16px rgba(16,185,129,.3)}
+/* Autocomplete */
+.ac-panel{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--bg2);border:1px solid var(--brd2);border-radius:10px;box-shadow:var(--shadow);z-index:50;max-height:340px;overflow-y:auto;display:none}
+.ac-panel.show{display:block}
+.ac-group{padding:8px 14px 4px;font-size:10px;font-weight:700;color:var(--t4);text-transform:uppercase;letter-spacing:1px}
+.ac-item{padding:10px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.15s;font-size:13px;color:var(--t2)}
+.ac-item:hover,.ac-item.active{background:var(--gl2);color:var(--t1)}
+.ac-item .aci-icon{font-size:16px;flex-shrink:0;width:24px;text-align:center}
+.ac-item .aci-label{flex:1}
+.ac-item .aci-type{font-size:10px;font-family:var(--fm);color:var(--t4);background:var(--gl2);padding:2px 8px;border-radius:4px}
+
+/* ══ PILLS ══ */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pill{font-size:11px;font-weight:600;padding:5px 12px;border-radius:8px;background:var(--gl2);border:1px solid var(--brd);color:var(--t3);cursor:pointer;transition:.2s;white-space:nowrap}
+.pill:hover{background:var(--gl3);color:var(--t2)}
+.pill.on{background:var(--vBg);border-color:var(--vBr);color:var(--v)}
+.pill .n{font-family:var(--fm);opacity:.6;margin-left:2px}
+
+/* ══ STATS ══ */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.st{background:var(--gl1);border:1px solid var(--brd);border-radius:var(--rad);padding:14px 16px;text-align:center}
+.st-n{font-family:var(--fm);font-size:26px;font-weight:800}
+.st-l{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t4);margin-top:2px}
+
+/* ══ LEADER CARDS ══ */
+.ldr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.ldr-card{background:var(--gl1);border:1px solid var(--brd);border-radius:var(--rad);padding:16px;position:relative;overflow:hidden;transition:.2s;cursor:pointer}
+.ldr-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.ldr-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.ldr-card .role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.ldr-card .name{font-family:var(--fd);font-size:18px;font-weight:700;margin-bottom:2px;color:#ffffff}
+.ldr-card .org{font-size:11px;color:var(--t4)}
+.ldr-card .stat{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--brd)}
+.ldr-card .stat-item{text-align:center}
+.ldr-card .stat-n{font-family:var(--fm);font-size:20px;font-weight:700}
+.ldr-card .stat-l{font-size:9px;text-transform:uppercase;color:var(--t4);letter-spacing:.5px;font-weight:600}
+
+/* ══ SECTION HDR ══ */
+.sec-hdr{margin-bottom:16px}
+.sec-hdr h2{font-family:var(--fd);font-size:22px;font-weight:700;margin-bottom:2px;color:#ffffff}
+.sec-hdr p{font-size:12px;color:var(--t3)}
+
+/* ══ SPLIT ══ */
+.split2{display:grid;grid-template-columns:1fr 320px;gap:16px}
+.col{display:flex;flex-direction:column;gap:14px}
+
+/* ══ CLOCKS ══ */
+.clocks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ck{background:#ffffff;border:2px solid #e2e8f0;border-radius:8px;padding:6px 6px;text-align:center;transition:.2s;position:relative;overflow:hidden}
+.ck::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.ck:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.ck-f{font-size:14px;line-height:1}
+.ck-c{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:1px}
+.ck-t{font-family:var(--fm);font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}
+.ck-d{font-size:9px;font-family:var(--fm);font-weight:600}
+.ck:nth-child(1){border-color:rgba(52,211,153,.4)}.ck:nth-child(1)::before{background:#34d399}.ck:nth-child(1) .ck-c{color:#059669}.ck:nth-child(1) .ck-t{color:#047857}.ck:nth-child(1) .ck-d{color:#6b7280}
+.ck:nth-child(2){border-color:rgba(96,165,250,.4)}.ck:nth-child(2)::before{background:#60a5fa}.ck:nth-child(2) .ck-c{color:#2563eb}.ck:nth-child(2) .ck-t{color:#1d4ed8}.ck:nth-child(2) .ck-d{color:#6b7280}
+.ck:nth-child(3){border-color:rgba(167,139,250,.4)}.ck:nth-child(3)::before{background:#a78bfa}.ck:nth-child(3) .ck-c{color:#7c3aed}.ck:nth-child(3) .ck-t{color:#6d28d9}.ck:nth-child(3) .ck-d{color:#6b7280}
+.ck:nth-child(4){border-color:rgba(251,191,36,.4)}.ck:nth-child(4)::before{background:#fbbf24}.ck:nth-child(4) .ck-c{color:#d97706}.ck:nth-child(4) .ck-t{color:#b45309}.ck:nth-child(4) .ck-d{color:#6b7280}
+.ck:nth-child(5){border-color:rgba(248,113,113,.4)}.ck:nth-child(5)::before{background:#f87171}.ck:nth-child(5) .ck-c{color:#dc2626}.ck:nth-child(5) .ck-t{color:#b91c1c}.ck:nth-child(5) .ck-d{color:#6b7280}
+
+/* ══ PROGRESS ══ */
+.prog{height:3px;background:var(--bg2);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--v),var(--b));border-radius:3px;transition:width .3s}
+
+.empty{padding:30px;text-align:center;color:var(--t4);font-size:13px}
+.ld{padding:20px;text-align:center;color:var(--t4)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--bg3);border-top-color:var(--v);border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+.sr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--brd);font-size:12px}
+.sr-d{flex:1;color:var(--t2);font-weight:500}
+.sr-s{font-family:var(--fm);font-weight:700;font-size:12px}
+.sr-n{font-family:var(--fm);font-size:11px;color:var(--t4);min-width:24px;text-align:right}
+
+/* ══ BILAT GRID ══ */
+.bilat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  .hdr{padding:0 14px;height:52px;gap:10px}
+  .hdr-t{font-size:15px}
+  .main{padding:14px}
+  .split2{grid-template-columns:1fr}
+  .ldr-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .bilat-grid{grid-template-columns:1fr}
+  .clocks{grid-template-columns:repeat(2,1fr)}
+  .ck-t{font-size:20px}
+  .ticker{height:38px}
+  .ticker-item{font-size:13px}
+}
+@media print{.hdr,.tabs-wrap,.ticker{display:none}.main{overflow:visible}.cd{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="hdr">
+  <div class="hdr-icon">🛰️</div>
+  <div><div class="hdr-t">Veille Stratégique</div><div class="hdr-sub">Plateforme de Veille Diplomatique</div></div>
+  <div class="hdr-r">
+    <div class="hdr-live"><span class="hdr-dot"></span> EN DIRECT</div>
+    <div class="hdr-src" id="src-count">Chargement...</div>
+    <button class="btn-refresh" id="btn-refresh" onclick="refreshAll()"><span class="ri">🔄</span> Actualiser</button>
+  </div>
+</header>
+<div class="ticker"><div class="ticker-label">🔴 FLASH</div><div class="ticker-track"><div class="ticker-inner" id="ticker"></div></div></div>
+<div class="tabs-wrap" id="tabs"></div>
+<main class="main" id="main"></main>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  CONSTANTS & CONFIG
+// ═══════════════════════════════════
+const REFRESH_INTERVAL=11*60*1000; // 11 minutes
+const MAX_AGE_H=72; // 3 jours
+const TZ=[
+  {f:'🇧🇪',c:'Bruxelles',z:'Europe/Brussels'},
+  {f:'🇩🇿',c:'Alger',z:'Africa/Algiers'},
+  {f:'🇫🇷',c:'Paris',z:'Europe/Paris'},
+  {f:'🇱🇺',c:'Luxembourg',z:'Europe/Luxembourg'},
+  {f:'🇺🇸',c:'Washington',z:'America/New_York'}
+];
+
+const PROXIES=[
+  (u)=>`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}&count=15`,
+  (u)=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  (u)=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`
+];
+function GN(q,hl='en',gl='US'){return`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=${hl}&gl=${gl}&ceid=${gl}:${hl}`;}
+
+// ═══════════════════════════════════
+//  CREDIBILITY DATABASE (146 sources)
+// ═══════════════════════════════════
+const CRED={
+"reuters.com":97,"apnews.com":96,"bbc.com":95,"bbc.co.uk":95,"ft.com":95,"economist.com":94,
+"nytimes.com":94,"washingtonpost.com":93,"wsj.com":93,"theguardian.com":93,"lemonde.fr":93,
+"afp.com":95,"france24.com":90,"rfi.fr":89,"dw.com":90,"aljazeera.com":88,"politico.eu":92,
+"euractiv.com":89,"euobserver.com":87,"euronews.com":86,"brusselstimes.com":85,"rtbf.be":89,
+"lesoir.be":88,"lalibre.be":87,"lecho.be":88,"standaard.be":88,"vrt.be":89,"tijd.be":88,
+"demorgen.be":86,"knack.be":86,"levif.be":85,"belganewsagency.eu":86,
+"wort.lu":85,"luxtimes.lu":83,"paperjam.lu":82,"delano.lu":81,
+"lefigaro.fr":88,"liberation.fr":86,"lesechos.fr":89,"lobs.fr":85,"mediapart.fr":87,
+"elpais.com":89,"repubblica.it":87,"spiegel.de":89,"faz.net":88,"zeit.de":88,
+"aps.dz":82,"tsa-algerie.com":78,"algerie-eco.com":76,"elwatan.com":78,"liberte-algerie.com":77,
+"ennaharonline.com":75,"echoroukonline.com":73,"aps.dz/en":82,
+"mapnews.ma":82,"hespress.com":78,"le360.ma":76,"medias24.com":77,"telquel.ma":78,"h24info.ma":75,
+"jeuneafrique.com":85,"middleeasteye.net":83,"al-monitor.com":84,"arabnews.com":80,
+"nato.int":91,"ec.europa.eu":92,"consilium.europa.eu":92,"europarl.europa.eu":91,"eeas.europa.eu":91,
+"diplomatie.belgium.be":90,"premier.be":89,"diplomatie.gouv.fr":90,
+"foreignaffairs.com":93,"foreignpolicy.com":91,"defensenews.com":88,"janes.com":89,
+"crisisgroup.org":90,"ecfr.eu":89,"brookings.edu":90,"carnegieendowment.org":89,"chathamhouse.org":90,
+"bloomberg.com":92,"cnbc.com":88,"scmp.com":87,"cnn.com":86,"nbcnews.com":85,"abc.net.au":87,
+"theintercept.com":83,"axios.com":85,"thehill.com":83,"vox.com":82,"npr.org":90,
+"mei.edu":88,"sipri.org":88,"iiss.org":88
+};
+function credOf(url){
+  try{const d=new URL(url).hostname.replace('www.','');
+    for(const k of Object.keys(CRED)){if(d.includes(k))return{s:CRED[k],t:CRED[k]>=90?'T1':CRED[k]>=75?'T2':'T3',c:CRED[k]>=90?'t1':CRED[k]>=75?'t2':'t3'};}
+  }catch{}return{s:60,t:'T3',c:'t3'};
+}
+function dom(u){try{return new URL(u).hostname.replace('www.','');}catch{return'';}}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+function ago(d){if(!d)return'';const m=Math.floor((Date.now()-new Date(d).getTime())/60000);if(m<1)return'maintenant';if(m<60)return m+'min';const h=Math.floor(m/60);if(h<24)return h+'h';return Math.floor(h/24)+'j';}
+function recent(d){if(!d)return false;return(Date.now()-new Date(d).getTime())<MAX_AGE_H*3600000;}
+
+// ─── Enrichment ───
+function enrich(r){
+  const t=((r.title||'')+(r.desc||'')).toLowerCase();
+  let sc=0;
+  for(const k of['breaking','urgent','exclusive','alerte','flash','dernière heure','exclusif','just in','developing'])if(t.includes(k))sc+=25;
+  for(const k of['algérie','algeria','maroc','morocco','sahara','belgique','belgium','bruxelles','brussels','nato','otan','luxembourg','summit','sommet','pipeline','énergie','energy','gaza','palestin','ukraine','ligue arabe','arab league','union africaine','african union'])if(t.includes(k))sc+=10;
+  for(const k of['commission','regulation','cooperation','migration','diplomacy','military','election','vote','resolution'])if(t.includes(k))sc+=4;
+  sc+=Math.floor(credOf(r.url).s/12);
+  const h=(Date.now()-new Date(r.date||0).getTime())/3600000;
+  if(h<1)sc+=25;else if(h<3)sc+=18;else if(h<12)sc+=10;else if(h<24)sc+=5;
+  r._score=sc;
+  const tags=[];
+  if(t.match(/alger|algér/))tags.push('DZ');
+  if(t.match(/morocco|maroc|rabat/))tags.push('MA');
+  if(t.match(/sahara|polisario|minurso/))tags.push('SAH');
+  if(t.match(/belgium|belgi|bruxel|brussel/))tags.push('BE');
+  if(t.match(/luxemb/))tags.push('LU');
+  if(t.match(/european|europ|commission|conseil/))tags.push('EU');
+  if(t.match(/parliament|parlement/))tags.push('PE');
+  if(t.match(/nato|otan/))tags.push('NATO');
+  if(t.match(/france|macron|élysée/))tags.push('FR');
+  if(t.match(/defense|défense|military|militaire/))tags.push('DEF');
+  if(t.match(/energy|gas|pipeline|gaz|énergie|sonatrach/))tags.push('NRJ');
+  if(t.match(/econom|économ|trade|commerce|invest|export|import/))tags.push('ECO');
+  if(t.match(/gaza|palestin|hamas|rafah|west bank|cisjordanie/))tags.push('GAZA');
+  if(t.match(/ukrain|zelensky|kyiv|kiev|donbas|crimea/))tags.push('UA');
+  if(t.match(/arab league|ligue arabe|groupe arabe|arab group/))tags.push('ARABE');
+  if(t.match(/african union|union africaine|african group|groupe africain/))tags.push('AFRIC');
+  if(t.match(/eeas|action extérieure|external action|seae/))tags.push('SEAE');
+  if(t.match(/commission.*europ|european commission/))tags.push('COM');
+  if(t.match(/conseil.*europ|european council|consilium/))tags.push('CONS');
+  if(t.match(/de wever|dewever|premier ministre belg/)){tags.push('🇧🇪PM');r._score+=15;}
+  if(t.match(/prévot|prevot|ministre.*affaires.*étrangères.*belg|foreign.*minister.*belgium/)){tags.push('🇧🇪MAE');r._score+=15;}
+  if(t.match(/von der leyen|commission.*européenne.*présid|european.*commission.*president/)){tags.push('🇪🇺EC');r._score+=15;}
+  if(t.match(/rutte.*nato|rutte.*otan|secretary.*general.*nato/)){tags.push('🛡️SG');r._score+=15;}
+  if(t.match(/attaf|ministre.*affaires.*étrangères.*algér|algeria.*foreign.*minister/)){tags.push('🇩🇿MAE');r._score+=18;}
+  if(t.match(/bourita|ministre.*affaires.*étrangères.*maroc|morocco.*foreign.*minister/)){tags.push('🇲🇦MAE');r._score+=15;}
+  if(t.match(/tebboune|président.*algér|algeria.*president/)){tags.push('🇩🇿PR');r._score+=18;}
+  if(t.match(/mohammed vi|roi.*maroc|king.*morocco/)){tags.push('🇲🇦ROI');r._score+=15;}
+  if(t.match(/de wever|prévot|prevot|von der leyen|rutte|attaf|bourita|kallas|costa|tebboune|mohammed vi/))r._score+=12;
+  r._tags=tags;
+  return r;
+}
+
+// ─── RSS ───
+function parseXML(txt){
+  try{
+    const doc=new DOMParser().parseFromString(txt,'text/xml');
+    return[...doc.querySelectorAll('item,entry')].slice(0,15).map(it=>{
+      const g=tag=>{const e=it.querySelector(tag);return e?e.textContent.trim():''};
+      const title=g('title'),link=it.querySelector('link[href]')?.getAttribute('href')||g('link');
+      const date=g('pubDate')||g('published')||g('updated'),src=g('source');
+      const desc=(g('description')||'').replace(/<[^>]*>/g,'').slice(0,200);
+      const p=title.split(' - ');
+      return{title:p.length>1?p.slice(0,-1).join(' - ').trim():title,url:link,source:src||(p.length>1?p[p.length-1].trim():''),date,desc};
+    }).filter(r=>r.title?.length>10);
+  }catch{return[];}
+}
+
+async function fetchFeed(url){
+  for(let i=0;i<PROXIES.length;i++){
+    try{
+      const ctrl=new AbortController(),tid=setTimeout(()=>ctrl.abort(),i===0?10000:8000);
+      const res=await fetch(PROXIES[i](url),{signal:ctrl.signal});
+      clearTimeout(tid);
+      const txt=await res.text();
+      try{const j=JSON.parse(txt);if(j.items?.length)return j.items.map(it=>({title:it.title,url:it.link,source:it.author||'',date:it.pubDate,desc:(it.description||'').replace(/<[^>]*>/g,'').slice(0,200)})).filter(r=>r.title?.length>10);}catch{}
+      const items=parseXML(txt);if(items.length)return items;
+    }catch{}
+  }
+  return[];
+}
+
+function dedup(arr){const seen=new Set();return arr.filter(r=>{const k=(r.title||'').toLowerCase().slice(0,50).replace(/[^a-zà-ÿ0-9]/g,'');if(seen.has(k))return false;seen.add(k);return true;});}
+function sortP(arr){return[...arr].sort((a,b)=>(new Date(b.date||0)-new Date(a.date||0)));}
+
+// ═══════════════════════════════════
+//  LEADERS (10 personnalités)
+// ═══════════════════════════════════
+const LEADERS=[
+  {id:'dewever',name:'Bart De Wever',role:'Premier Ministre',org:'Belgique 🇧🇪',color:'var(--g)',accent:'linear-gradient(90deg,#f59e0b,#d97706)',
+   qs:[['Bart De Wever premier ministre','fr','BE'],['Bart De Wever Belgium prime minister','en','US'],['De Wever déclaration discours visite','fr','BE'],['De Wever speech statement visit','en','US'],['site:premier.be actualités','fr','BE'],['site:rtbf.be Bart De Wever','fr','BE'],['site:lesoir.be De Wever','fr','BE'],['site:politico.eu De Wever Belgium','en','US'],['site:brusselstimes.com De Wever','en','US'],['De Wever Arizona coalition gouvernement','fr','BE'],['De Wever European Council summit','en','US'],['De Wever Algérie Maroc Afrique','fr','BE'],['De Wever migration budget Belgium','en','US']]},
+  {id:'prevot',name:'Maxime Prévot',role:'Min. Affaires Étrangères',org:'Belgique 🇧🇪',color:'var(--b)',accent:'linear-gradient(90deg,#3b82f6,#2563eb)',
+   qs:[['Maxime Prévot ministre affaires étrangères','fr','BE'],['Maxime Prévot Belgium foreign minister','en','US'],['Prévot diplomatie politique étrangère','fr','BE'],['Prévot foreign affairs statement','en','US'],['site:diplomatie.belgium.be Prévot','fr','BE'],['site:rtbf.be Maxime Prévot','fr','BE'],['site:lesoir.be Prévot diplomatie','fr','BE'],['site:politico.eu Prévot Belgium','en','US'],['Prévot Algérie Maroc Afrique','fr','BE'],['Prévot visite officielle bilatérale','fr','BE'],['Prévot Sahara occidental droits humains','fr','BE'],['Prévot European foreign affairs council','en','US']]},
+  {id:'tebboune',name:'Abdelmadjid Tebboune',role:'Président de la République',org:'Algérie 🇩🇿',color:'var(--v)',accent:'linear-gradient(90deg,#10b981,#059669)',
+   qs:[['Tebboune président Algérie','fr','FR'],['Tebboune Algeria president','en','US'],['Tebboune déclaration discours sommet','fr','FR'],['Tebboune statement speech summit','en','US'],['site:aps.dz Tebboune président','fr','FR'],['Tebboune politique étrangère diplomatie','fr','FR'],['Tebboune foreign policy diplomacy','en','US'],['site:tsa-algerie.com Tebboune','fr','FR'],['site:france24.com Tebboune Algérie','fr','FR'],['Tebboune Europe Afrique visite','fr','FR'],['Tebboune Union Africaine sommet','fr','FR'],['Tebboune Palestine Sahara position','fr','FR']]},
+  {id:'attaf',name:'Ahmed Attaf',role:'Min. Affaires Étrangères',org:'Algérie 🇩🇿',color:'#10b981',accent:'linear-gradient(90deg,#10b981,#059669)',
+   qs:[['Ahmed Attaf ministre affaires étrangères Algérie','fr','FR'],['Ahmed Attaf Algeria foreign minister','en','US'],['Attaf diplomatie déclaration visite officielle','fr','FR'],['Attaf diplomacy statement official visit','en','US'],['site:aps.dz Attaf','fr','FR'],['Attaf Algérie politique étrangère Sahara','fr','FR'],['Attaf Algeria foreign policy Sahara','en','US'],['site:france24.com Attaf Algérie','fr','FR'],['site:tsa-algerie.com Attaf','fr','FR'],['site:rfi.fr Attaf Algérie','fr','FR'],['Attaf ONU Conseil sécurité','fr','FR'],['Attaf Belgique Bruxelles UE visite','fr','FR'],['Attaf Sahara occidental autodétermination','fr','FR'],['Attaf UN Security Council Algeria','en','US']]},
+  {id:'mohammedvi',name:'Mohammed VI',role:'Roi',org:'Maroc 🇲🇦',color:'var(--r)',accent:'linear-gradient(90deg,#ef4444,#dc2626)',
+   qs:[['Mohammed VI roi Maroc','fr','FR'],['Mohammed VI king Morocco','en','US'],['Mohammed VI discours déclaration','fr','FR'],['Mohammed VI speech statement','en','US'],['site:mapnews.ma Mohammed VI','fr','FR'],['Mohammed VI diplomatie politique','fr','FR'],['Mohammed VI Sahara Maroc','fr','FR'],['Mohammed VI Africa Europe visit','en','US'],['site:hespress.com Mohammed VI roi','fr','FR'],['site:le360.ma Mohammed VI','fr','FR']]},
+  {id:'bourita',name:'Nasser Bourita',role:'Min. Affaires Étrangères',org:'Maroc 🇲🇦',color:'#ef4444',accent:'linear-gradient(90deg,#ef4444,#b91c1c)',
+   qs:[['Nasser Bourita ministre affaires étrangères Maroc','fr','FR'],['Nasser Bourita Morocco foreign minister','en','US'],['Bourita diplomatie déclaration visite','fr','FR'],['Bourita diplomacy statement visit','en','US'],['site:mapnews.ma Bourita','fr','FR'],['Bourita Maroc politique étrangère Sahara','fr','FR'],['Bourita Morocco foreign policy Sahara','en','US'],['site:france24.com Bourita Maroc','fr','FR'],['site:jeuneafrique.com Bourita','fr','FR'],['Bourita Sahara autonomie reconnaissance','fr','FR'],['Bourita UE Belgique France','fr','FR'],['Bourita EU Belgium France visit','en','US']]},
+  {id:'vdleyen',name:'Ursula von der Leyen',role:'Prés. Commission',org:'Union Européenne 🇪🇺',color:'var(--cyan)',accent:'linear-gradient(90deg,#06b6d4,#0891b2)',
+   qs:[['Von der Leyen Commission européenne','fr','FR'],['Von der Leyen European Commission president','en','US'],['Von der Leyen statement speech summit','en','US'],['Von der Leyen déclaration sommet','fr','FR'],['site:ec.europa.eu von der Leyen','en','US'],['site:politico.eu von der Leyen','en','US'],['Von der Leyen Africa Mediterranean','en','US'],['Von der Leyen Algeria Morocco energy','en','US'],['Von der Leyen defense trade','en','US'],['Von der Leyen Green Deal','en','US']]},
+  {id:'costa',name:'António Costa',role:'Prés. Conseil Européen',org:'Union Européenne 🇪🇺',color:'var(--a)',accent:'linear-gradient(90deg,#f97316,#ea580c)',
+   qs:[['António Costa European Council president','en','US'],['António Costa président Conseil européen','fr','FR'],['Costa European Council summit','en','US'],['Costa Conseil européen sommet','fr','FR'],['site:consilium.europa.eu Costa','en','US'],['site:politico.eu Costa European Council','en','US'],['Costa EU summit Mediterranean Africa','en','US'],['Costa Algeria Morocco bilateral','en','US']]},
+  {id:'kallas',name:'Kaja Kallas',role:'Haute Repr. Aff. Étrangères',org:'Union Européenne 🇪🇺',color:'var(--p)',accent:'linear-gradient(90deg,#8b5cf6,#7c3aed)',
+   qs:[['Kaja Kallas EU foreign policy','en','US'],['Kaja Kallas haute représentante UE','fr','FR'],['Kallas foreign affairs security statement','en','US'],['site:eeas.europa.eu Kallas','en','US'],['site:politico.eu Kallas foreign','en','US'],['Kallas Mediterranean North Africa','en','US'],['Kallas Algeria Morocco Sahara','en','US'],['Kallas sanctions diplomacy','en','US'],['Kallas EU defense security','en','US']]},
+  {id:'rutte',name:'Mark Rutte',role:'Secrétaire Général',org:'OTAN 🛡️',color:'#8b5cf6',accent:'linear-gradient(90deg,#8b5cf6,#6d28d9)',
+   qs:[['Mark Rutte NATO secretary general','en','US'],['Rutte secrétaire général OTAN','fr','FR'],['Rutte NATO statement visit','en','US'],['Rutte OTAN déclaration visite','fr','FR'],['site:nato.int Rutte','en','US'],['site:politico.eu Rutte NATO','en','US'],['Rutte NATO defense summit','en','US'],['Rutte Mediterranean Sahel Africa','en','US'],['Rutte NATO Ukraine Russia','en','US'],['Rutte NATO budget spending','en','US']]},
+];
+
+// ═══════════════════════════════════
+//  TOPICS (16 sections, 5 groupes)
+// ═══════════════════════════════════
+const NAV_GROUPS=[
+  {id:'geo',label:'🌍 GÉOPOLITIQUE'},
+  {id:'inst',label:'🏛️ INSTITUTIONS UE'},
+  {id:'sec',label:'🛡️ SÉCURITÉ'},
+  {id:'mag',label:'🌙 MAGHREB'},
+  {id:'intl',label:'🌐 ORGANISATIONS'},
+  {id:'crises',label:'🔥 CRISES'},
+  {id:'eco',label:'💰 ÉCONOMIE'},
+  {id:'social',label:'📱 RÉSEAUX SOCIAUX'},
+];
+
+const TOPICS=[
+  {id:'be',grp:'geo',icon:'🇧🇪',name:'Belgique',qs:[
+    ['Belgium news Brussels politics','en','US'],['Belgique actualités politique Bruxelles','fr','BE'],['Belgium government economy','en','US'],
+    ['site:rtbf.be actualités Belgique','fr','BE'],['site:lesoir.be politique Belgique','fr','BE'],['site:lalibre.be Belgique actualités','fr','BE'],
+    ['site:brusselstimes.com Belgium news','en','US'],['site:standaard.be België nieuws','nl','BE'],
+    ['site:lecho.be économie Belgique','fr','BE'],['site:politico.eu Belgium','en','US'],
+    ['Belgium Brussels immigration policy','en','US'],['Belgique Bruxelles migration politique','fr','BE'],
+  ]},
+  {id:'lux',grp:'geo',icon:'🇱🇺',name:'Luxembourg',qs:[
+    ['Luxembourg news politics economy','en','US'],['Luxembourg actualités politique économie','fr','FR'],
+    ['site:wort.lu Luxembourg','en','US'],['site:luxtimes.lu news','en','US'],['site:paperjam.lu Luxembourg','fr','FR'],
+  ]},
+  {id:'eu',grp:'geo',icon:'🇪🇺',name:'Union Européenne',qs:[
+    ['European Union news policy','en','US'],['Union Européenne actualités politique','fr','FR'],['EU Commission regulation','en','US'],
+    ['site:politico.eu European Union','en','US'],['site:euractiv.com EU policy','en','US'],['site:euobserver.com EU','en','US'],
+    ['site:consilium.europa.eu news','en','US'],['site:ec.europa.eu news','en','US'],
+    ['EU summit Brussels policy decision','en','US'],
+  ]},
+  {id:'fr',grp:'geo',icon:'🇫🇷',name:'France',qs:[
+    ['France foreign policy Macron diplomacy','en','US'],['France politique étrangère Maghreb Afrique','fr','FR'],
+    ['site:france24.com France politique étrangère','fr','FR'],['site:lemonde.fr politique diplomatie','fr','FR'],
+    ['site:diplomatie.gouv.fr communiqués','fr','FR'],['France Europe Macron foreign policy Africa','en','US'],
+  ]},
+  // ═══ INSTITUTIONS UE ═══
+  {id:'eeas',grp:'inst',icon:'🌐🇪🇺',name:'Action Extérieure UE',qs:[
+    ['EU external action service EEAS','en','US'],['service européen action extérieure SEAE','fr','FR'],
+    ['site:eeas.europa.eu news','en','US'],['EEAS statement foreign policy','en','US'],
+    ['EU external action Mediterranean Africa','en','US'],['action extérieure UE Méditerranée Afrique','fr','FR'],
+    ['EEAS Algeria Morocco Western Sahara','en','US'],['SEAE Algérie Maroc Sahara','fr','FR'],
+    ['EU foreign policy EEAS diplomacy','en','US'],['UE politique étrangère SEAE diplomatie','fr','FR'],
+    ['EEAS sanctions human rights statement','en','US'],['SEAE sanctions droits homme déclaration','fr','FR'],
+    ['EU special envoy representative','en','US'],['UE envoyé spécial représentant','fr','FR'],
+  ]},
+  {id:'commission',grp:'inst',icon:'⚙️🇪🇺',name:'Commission Européenne',qs:[
+    ['European Commission decision regulation','en','US'],['Commission européenne décision règlement','fr','FR'],
+    ['site:ec.europa.eu news press','en','US'],['European Commission president statement','en','US'],
+    ['Commission européenne présidente déclaration','fr','FR'],['EU Commission energy trade policy','en','US'],
+    ['Commission européenne énergie commerce politique','fr','FR'],['European Commission enlargement neighbourhood','en','US'],
+    ['Commission européenne élargissement voisinage','fr','FR'],['EU Commission migration asylum policy','en','US'],
+    ['Commission européenne migration asile politique','fr','FR'],['EU Commission Algeria Morocco partnership','en','US'],
+    ['Commission européenne Algérie Maroc partenariat','fr','FR'],['European Commission infringement proceedings','en','US'],
+  ]},
+  {id:'conseil',grp:'inst',icon:'🏛️🇪🇺',name:'Conseil Européen',qs:[
+    ['European Council summit conclusions','en','US'],['Conseil européen sommet conclusions','fr','FR'],
+    ['site:consilium.europa.eu press','en','US'],['European Council meeting agenda','en','US'],
+    ['Conseil européen réunion ordre du jour','fr','FR'],['EU Council foreign affairs meeting','en','US'],
+    ['Conseil UE affaires étrangères réunion','fr','FR'],['European Council sanctions decision','en','US'],
+    ['Conseil européen sanctions décision','fr','FR'],['EU Council Mediterranean Africa discussion','en','US'],
+    ['Conseil UE Méditerranée Afrique discussion','fr','FR'],['European Council enlargement defense','en','US'],
+    ['Conseil européen élargissement défense','fr','FR'],['EU Council presidency agenda','en','US'],
+  ]},
+  {id:'nato',grp:'sec',icon:'🛡️',name:'OTAN / NATO',qs:[
+    ['NATO news headquarters Brussels','en','US'],['OTAN Bruxelles actualités défense','fr','FR'],
+    ['site:nato.int news','en','US'],['site:defensenews.com NATO','en','US'],['NATO defense alliance summit','en','US'],
+  ]},
+  {id:'defense',grp:'sec',icon:'⚔️',name:'Défense & Sécurité',qs:[
+    ['European defense security policy military','en','US'],['défense européenne sécurité militaire','fr','FR'],
+    ['site:defensenews.com Europe defense','en','US'],['NATO military cooperation Mediterranean','en','US'],
+    ['European defense industry investment','en','US'],['Sahel security counterterrorism','en','US'],
+  ]},
+  {id:'dz',grp:'mag',icon:'🇩🇿',name:'Algérie',qs:[
+    ['Algeria news diplomacy economy','en','US'],['Algérie actualités diplomatie économie','fr','FR'],
+    ['site:aps.dz actualités','fr','FR'],['site:tsa-algerie.com actualités','fr','FR'],
+    ['Algeria Tebboune Sonatrach energy','en','US'],['site:france24.com Algérie','fr','FR'],
+    ['site:rfi.fr Algérie','fr','FR'],['site:jeuneafrique.com Algérie','fr','FR'],
+    ['Algeria foreign policy Africa','en','US'],['Algérie politique étrangère Afrique','fr','FR'],
+  ]},
+  {id:'ma',grp:'mag',icon:'🇲🇦',name:'Maroc',qs:[
+    ['Morocco news diplomacy economy','en','US'],['Maroc actualités diplomatie économie','fr','FR'],
+    ['site:mapnews.ma Maroc actualités','fr','FR'],['site:hespress.com actualités','fr','FR'],
+    ['Morocco Mohammed VI diplomacy','en','US'],['site:france24.com Maroc','fr','FR'],
+    ['site:rfi.fr Maroc','fr','FR'],['site:jeuneafrique.com Maroc','fr','FR'],
+    ['Morocco foreign policy Sahara','en','US'],['Maroc politique étrangère Sahara','fr','FR'],
+  ]},
+  {id:'sahara',grp:'mag',icon:'🏜️',name:'Sahara Occidental',qs:[
+    ['Western Sahara news conflict','en','US'],['Sahara occidental actualités','fr','FR'],
+    ['Western Sahara UN MINURSO','en','US'],['Sahara Polisario autonomy Morocco','en','US'],
+    ['Sahara occidental ONU résolution','fr','FR'],['Western Sahara De Mistura envoy','en','US'],
+    ['Sahara occidental autodétermination','fr','FR'],['site:crisisgroup.org Western Sahara','en','US'],
+    ['Western Sahara EU court CJUE','en','US'],['Sahara occidental Algérie Maroc','fr','FR'],
+  ]},
+  // ═══ ORGANISATIONS INTERNATIONALES ═══
+  {id:'ligue_arabe',grp:'intl',icon:'🌙',name:'Ligue Arabe',qs:[
+    ['Arab League summit meeting','en','US'],['Ligue arabe sommet réunion','fr','FR'],
+    ['Arab League statement resolution','en','US'],['Ligue arabe déclaration résolution','fr','FR'],
+    ['Arab League Algeria Morocco','en','US'],['Ligue arabe Algérie Maroc','fr','FR'],
+    ['Arab League Western Sahara position','en','US'],['Ligue arabe Sahara occidental position','fr','FR'],
+    ['Arab League Palestine Gaza statement','en','US'],['Ligue arabe Palestine Gaza déclaration','fr','FR'],
+    ['Arab League secretary general','en','US'],['Ligue arabe secrétaire général','fr','FR'],
+    ['Arab group UN Security Council','en','US'],['groupe arabe ONU Conseil sécurité','fr','FR'],
+    ['Arab League EU cooperation partnership','en','US'],['Ligue arabe UE coopération partenariat','fr','FR'],
+  ]},
+  {id:'groupe_africain',grp:'intl',icon:'🌍',name:'Groupe Africain & UA',qs:[
+    ['African Union summit news','en','US'],['Union Africaine sommet actualités','fr','FR'],
+    ['African Union commission statement','en','US'],['Union Africaine commission déclaration','fr','FR'],
+    ['African group United Nations','en','US'],['groupe africain Nations Unies','fr','FR'],
+    ['African Union Algeria Morocco','en','US'],['Union Africaine Algérie Maroc','fr','FR'],
+    ['African Union Western Sahara position','en','US'],['Union Africaine Sahara occidental position','fr','FR'],
+    ['African Union peace security council','en','US'],['Union Africaine conseil paix sécurité','fr','FR'],
+    ['AU EU Africa summit partnership','en','US'],['UA UE Afrique sommet partenariat','fr','FR'],
+    ['African Union Sahel security','en','US'],['Union Africaine Sahel sécurité','fr','FR'],
+  ]},
+  // ═══ CRISES ═══
+  {id:'gaza',grp:'crises',icon:'🇵🇸',name:'Gaza & Palestine',qs:[
+    ['Gaza war ceasefire news','en','US'],['Gaza guerre cessez-le-feu actualités','fr','FR'],
+    ['Palestine Gaza humanitarian crisis','en','US'],['Palestine Gaza crise humanitaire','fr','FR'],
+    ['Gaza UN Security Council resolution','en','US'],['Gaza ONU Conseil sécurité résolution','fr','FR'],
+    ['Palestine Israel conflict latest','en','US'],['Palestine Israël conflit dernières nouvelles','fr','FR'],
+    ['Gaza EU European Union statement','en','US'],['Gaza UE Union européenne déclaration','fr','FR'],
+    ['Palestine recognition European','en','US'],['Palestine reconnaissance européenne','fr','FR'],
+    ['Gaza Algeria position support','en','US'],['Gaza Algérie position soutien','fr','FR'],
+    ['Gaza ICJ International Court genocide','en','US'],['Gaza CIJ Cour internationale génocide','fr','FR'],
+    ['Palestine UN General Assembly vote','en','US'],['Palestine Assemblée générale ONU vote','fr','FR'],
+  ]},
+  {id:'ukraine',grp:'crises',icon:'🇺🇦',name:'Ukraine & Russie',qs:[
+    ['Ukraine Russia war latest news','en','US'],['Ukraine Russie guerre dernières nouvelles','fr','FR'],
+    ['Ukraine peace negotiations ceasefire','en','US'],['Ukraine négociations paix cessez-le-feu','fr','FR'],
+    ['Ukraine EU European Union support','en','US'],['Ukraine UE Union européenne soutien','fr','FR'],
+    ['Ukraine NATO membership defense','en','US'],['Ukraine OTAN adhésion défense','fr','FR'],
+    ['Ukraine sanctions Russia EU','en','US'],['Ukraine sanctions Russie UE','fr','FR'],
+    ['Ukraine Zelensky statement summit','en','US'],['Ukraine Zelensky déclaration sommet','fr','FR'],
+    ['Ukraine reconstruction aid EU','en','US'],['Ukraine reconstruction aide UE','fr','FR'],
+    ['Ukraine energy gas Europe impact','en','US'],['Ukraine énergie gaz Europe impact','fr','FR'],
+    ['Ukraine Algeria position non-aligned','en','US'],['Ukraine Algérie position non-aligné','fr','FR'],
+  ]},
+  {id:'eco_be',grp:'eco',icon:'💰🇧🇪',name:'Éco. Belgique',qs:[
+    ['Belgium economy GDP trade investment','en','US'],['Belgique économie PIB commerce','fr','BE'],
+    ['site:lecho.be économie','fr','BE'],['Belgium budget fiscal policy','en','US'],
+    ['Belgium port Antwerp trade','en','US'],['Belgium inflation employment','en','US'],
+  ]},
+  {id:'eco_eu',grp:'eco',icon:'💶🇪🇺',name:'Éco. UE',qs:[
+    ['European Union economy trade policy','en','US'],['Union Européenne économie commerce','fr','FR'],
+    ['EU trade agreements negotiations','en','US'],['European Central Bank ECB','en','US'],
+    ['site:politico.eu EU economy trade','en','US'],['EU energy market gas prices','en','US'],
+  ]},
+  // ═══ RÉSEAUX SOCIAUX ═══
+  {id:'social_leaders',grp:'social',icon:'👔📱',name:'Dirigeants & Réseaux',qs:[
+    ['Tebboune statement post declaration official','en','US'],['Tebboune déclaration publication officielle','fr','FR'],
+    ['De Wever statement social media post','en','US'],['De Wever déclaration publication','fr','BE'],
+    ['Von der Leyen statement social media','en','US'],['Von der Leyen déclaration réseaux sociaux','fr','FR'],
+    ['Rutte NATO statement announcement','en','US'],['Kallas EU statement announcement','en','US'],
+    ['Costa European Council statement','en','US'],['Attaf déclaration officielle Algérie','fr','FR'],
+    ['Bourita déclaration officielle Maroc','fr','FR'],['Mohammed VI discours message royal','fr','FR'],
+    ['Prévot déclaration affaires étrangères','fr','BE'],['Macron statement foreign policy','en','US'],
+  ]},
+  {id:'social_dz',grp:'social',icon:'📱🇩🇿',name:'Médias Algérie',qs:[
+    ['Algeria official statement government','en','US'],['Algérie déclaration officielle gouvernement','fr','FR'],
+    ['Algeria trending social media news','en','US'],['Algérie tendance réseaux sociaux','fr','FR'],
+    ['Algeria YouTube news report','en','US'],['Tebboune Attaf statement post','en','US'],
+    ['Algérie influenceur diaspora médias','fr','FR'],['Algeria media coverage international','en','US'],
+  ]},
+  {id:'social_ma',grp:'social',icon:'📱🇲🇦',name:'Médias Maroc',qs:[
+    ['Morocco official statement viral','en','US'],['Maroc déclaration officielle viral','fr','FR'],
+    ['Morocco social media trending','en','US'],['Maroc tendance réseaux sociaux','fr','FR'],
+    ['Mohammed VI Bourita statement post','en','US'],['Maroc influenceur diaspora médias','fr','FR'],
+    ['Morocco media coverage international','en','US'],['Maroc couverture médiatique internationale','fr','FR'],
+  ]},
+  {id:'social_eu',grp:'social',icon:'📱🇪🇺',name:'Médias Europe',qs:[
+    ['EU Commission announcement press release','en','US'],['Commission européenne annonce communiqué','fr','FR'],
+    ['NATO official statement press release','en','US'],['OTAN déclaration officielle communiqué','fr','FR'],
+    ['EU summit viral social media','en','US'],['Von der Leyen Rutte Costa Kallas statement','en','US'],
+    ['European Parliament debate viral','en','US'],['UE dirigeants déclaration réaction','fr','FR'],
+  ]},
+  {id:'social_be',grp:'social',icon:'📱🇧🇪',name:'Médias Belgique',qs:[
+    ['Belgium politics social media viral','en','US'],['Belgique politique réseaux sociaux viral','fr','BE'],
+    ['De Wever Prévot statement press','en','US'],['De Wever Prévot déclaration presse','fr','BE'],
+    ['Belgium trending news debate','en','US'],['Belgique tendance actualités débat','fr','BE'],
+    ['Belgium media coverage analysis','en','US'],['Belgique influenceur débat politique','fr','BE'],
+  ]},
+];
+
+// ═══════════════════════════════════
+//  BILATERAL (16 sections)
+// ═══════════════════════════════════
+const BILATERAL=[
+  {id:'dz_be',icon:'🇩🇿🇧🇪',name:'Algérie — Belgique',cat:'dz',qs:[
+    ['Algeria Belgium relations cooperation','en','US'],['Algérie Belgique relations coopération','fr','FR'],
+    ['site:rtbf.be Algérie','fr','BE'],['site:lesoir.be Algérie','fr','BE'],['site:brusselstimes.com Algeria','en','US'],
+    ['Algeria Belgium bilateral relations','en','US'],['Algérie Belgique relations bilatérales','fr','BE'],
+  ]},
+  {id:'dz_be_eco',icon:'🇩🇿💰🇧🇪',name:'DZ — BE Économie',cat:'dz',qs:[
+    ['Algeria Belgium trade economy investment','en','US'],['Algérie Belgique commerce économie','fr','FR'],
+    ['Algeria Belgium business cooperation','en','US'],['Belgium Algeria gas energy import','en','US'],
+    ['Algeria Belgium Antwerp port trade','en','US'],['site:lecho.be Algérie','fr','BE'],
+  ]},
+  {id:'dz_eu',icon:'🇩🇿🇪🇺',name:'Algérie — UE',cat:'dz',qs:[
+    ['Algeria European Union relations','en','US'],['Algérie Union Européenne accord','fr','FR'],
+    ['site:eeas.europa.eu Algeria','en','US'],['Algeria EU energy gas partnership','en','US'],
+  ]},
+  {id:'dz_eu_eco',icon:'🇩🇿💶🇪🇺',name:'DZ — UE Économie',cat:'dz',qs:[
+    ['Algeria EU trade agreement economy','en','US'],['Algérie UE accord commercial','fr','FR'],
+    ['Algeria EU association agreement trade','en','US'],['Algeria EU gas energy supply','en','US'],
+    ['Algeria EU Mediterranean partnership','en','US'],
+  ]},
+  {id:'dz_fr',icon:'🇩🇿🇫🇷',name:'Algérie — France',cat:'dz',qs:[
+    ['Algeria France relations diplomacy','en','US'],['Algérie France relations diplomatie','fr','FR'],
+    ['site:france24.com Algérie France','fr','FR'],['site:lemonde.fr Algérie France','fr','FR'],
+    ['Algeria France Macron bilateral','en','US'],['Algérie France visa mémoire','fr','FR'],
+  ]},
+  {id:'dz_energy',icon:'🇩🇿⚡',name:'Algérie — Énergie',cat:'dz',qs:[
+    ['Algeria gas energy pipeline Sonatrach','en','US'],['Algérie gaz Sonatrach pipeline','fr','FR'],
+    ['Algeria LNG natural gas export','en','US'],['Sonatrach hydrocarbures gaz naturel','fr','FR'],
+    ['Algeria TransMed Medgaz pipeline','en','US'],['Algeria energy transition hydrogen','en','US'],
+  ]},
+  {id:'ma_be',icon:'🇲🇦🇧🇪',name:'Maroc — Belgique',cat:'ma',qs:[
+    ['Morocco Belgium relations diaspora','en','US'],['Maroc Belgique relations coopération','fr','FR'],
+    ['site:rtbf.be Maroc','fr','BE'],['site:lesoir.be Maroc','fr','BE'],['Morocco Belgium migration','en','US'],
+    ['Marocgate Belgium corruption','en','US'],
+  ]},
+  {id:'ma_eu',icon:'🇲🇦🇪🇺',name:'Maroc — UE',cat:'ma',qs:[
+    ['Morocco European Union agreement','en','US'],['Maroc UE accord pêche agriculture','fr','FR'],
+    ['Morocco EU CJUE court trade','en','US'],['site:politico.eu Morocco','en','US'],
+  ]},
+  {id:'ma_fr',icon:'🇲🇦🇫🇷',name:'Maroc — France',cat:'ma',qs:[
+    ['Morocco France relations Macron','en','US'],['Maroc France relations Macron','fr','FR'],
+    ['site:france24.com Maroc France','fr','FR'],['Morocco France Sahara recognition','en','US'],
+  ]},
+  {id:'sah_eu',icon:'🏜️🇪🇺',name:'Sahara — UE',cat:'sah',qs:[
+    ['Western Sahara EU court CJUE','en','US'],['Sahara occidental UE CJUE arrêt','fr','FR'],
+    ['Western Sahara EU fisheries trade','en','US'],['site:politico.eu Western Sahara','en','US'],
+  ]},
+  {id:'sah_un',icon:'🏜️🇺🇳',name:'Sahara — ONU',cat:'sah',qs:[
+    ['Western Sahara UN MINURSO Security Council','en','US'],['Sahara occidental ONU MINURSO résolution','fr','FR'],
+    ['Western Sahara De Mistura envoy','en','US'],['Sahara occidental autodétermination','fr','FR'],
+  ]},
+  {id:'sah_negoc',icon:'🏜️🕊️',name:'Sahara — Négociations',cat:'sah',qs:[
+    ['Western Sahara negotiations peace','en','US'],['Sahara occidental négociations processus paix','fr','FR'],
+    ['Western Sahara autonomy Polisario','en','US'],['Sahara occidental plan autonomie Polisario','fr','FR'],
+  ]},
+  {id:'eu_eco_med',icon:'💶🌊',name:'UE — Méditerranée',cat:'eco',qs:[
+    ['EU Mediterranean trade partnership','en','US'],['UE Méditerranée commerce partenariat','fr','FR'],
+    ['EU North Africa trade investment','en','US'],['EU Mediterranean energy gas pipeline','en','US'],
+  ]},
+  {id:'eu_eco_af',icon:'💶🌍',name:'UE — Afrique',cat:'eco',qs:[
+    ['EU Africa trade investment summit','en','US'],['UE Afrique commerce investissement','fr','FR'],
+    ['Global Gateway EU Africa infrastructure','en','US'],['EU Africa energy minerals','en','US'],
+  ]},
+  {id:'eu_eco_us',icon:'💶🇺🇸',name:'UE — USA',cat:'eco',qs:[
+    ['EU US trade tariffs economy','en','US'],['UE États-Unis commerce tarifs','fr','FR'],
+    ['EU US trade war sanctions','en','US'],['Transatlantic Trade Investment','en','US'],
+  ]},
+  {id:'eu_eco_cn',icon:'💶🇨🇳',name:'UE — Chine',cat:'eco',qs:[
+    ['EU China trade economy investment','en','US'],['UE Chine commerce investissement','fr','FR'],
+    ['EU China tariffs electric vehicles','en','US'],['EU China decoupling supply chain','en','US'],
+  ]},
+];
+
+// ═══════════════════════════════════
+//  SMART SEARCH — Autocomplete DB
+// ═══════════════════════════════════
+const AC_DATA=[
+  // Personnalités
+  {label:'Bart De Wever',icon:'🇧🇪',type:'Dirigeant',q:'Bart De Wever Belgium premier'},
+  {label:'Maxime Prévot',icon:'🇧🇪',type:'Dirigeant',q:'Maxime Prévot affaires étrangères'},
+  {label:'Abdelmadjid Tebboune',icon:'🇩🇿',type:'Président',q:'Tebboune Algérie président'},
+  {label:'Ahmed Attaf',icon:'🇩🇿',type:'MAE Algérie',q:'Ahmed Attaf ministre Algérie'},
+  {label:'Mohammed VI',icon:'🇲🇦',type:'Roi',q:'Mohammed VI roi Maroc'},
+  {label:'Nasser Bourita',icon:'🇲🇦',type:'MAE Maroc',q:'Nasser Bourita ministre Maroc'},
+  {label:'Ursula von der Leyen',icon:'🇪🇺',type:'Commission',q:'Von der Leyen Commission européenne'},
+  {label:'António Costa',icon:'🇪🇺',type:'Conseil',q:'António Costa European Council'},
+  {label:'Kaja Kallas',icon:'🇪🇺',type:'HR/VP',q:'Kaja Kallas haute représentante'},
+  {label:'Mark Rutte',icon:'🛡️',type:'OTAN',q:'Mark Rutte NATO secrétaire général'},
+  {label:'Emmanuel Macron',icon:'🇫🇷',type:'Président',q:'Macron France politique étrangère'},
+  // Thèmes
+  {label:'Sahara Occidental',icon:'🏜️',type:'Thème',q:'Western Sahara Sahara occidental'},
+  {label:'Gaz & Énergie Algérie',icon:'⚡',type:'Énergie',q:'Algeria gas Sonatrach energy'},
+  {label:'Accord Association DZ-UE',icon:'📜',type:'Accord',q:'Algeria EU association agreement'},
+  {label:'MINURSO',icon:'🇺🇳',type:'ONU',q:'MINURSO Western Sahara mandate'},
+  {label:'Polisario',icon:'🏜️',type:'Conflit',q:'Polisario Front Western Sahara'},
+  {label:'Marocgate',icon:'⚖️',type:'Scandale',q:'Marocgate Belgium EU corruption'},
+  {label:'Coalition Arizona',icon:'🇧🇪',type:'Politique',q:'Arizona coalition Belgium government'},
+  {label:'Défense européenne',icon:'🛡️',type:'Sécurité',q:'European defense EU military'},
+  {label:'Migration Belgique',icon:'🚪',type:'Politique',q:'Belgium migration immigration policy'},
+  {label:'Port d\'Anvers',icon:'🚢',type:'Commerce',q:'Antwerp port Belgium trade'},
+  {label:'Pipeline TransMed',icon:'🔧',type:'Énergie',q:'TransMed pipeline Algeria Italy gas'},
+  {label:'Pipeline Medgaz',icon:'🔧',type:'Énergie',q:'Medgaz pipeline Algeria Spain gas'},
+  {label:'Sommet UA',icon:'🌍',type:'Diplomatie',q:'African Union summit'},
+  {label:'Ligue Arabe',icon:'🌙',type:'Diplomatie',q:'Arab League summit meeting'},
+  {label:'BCE / Politique monétaire',icon:'💶',type:'Économie',q:'ECB European Central Bank monetary policy'},
+  {label:'Parlement Européen',icon:'🏛️',type:'Institution',q:'European Parliament vote resolution'},
+  // Relations bilatérales
+  {label:'Algérie — Belgique',icon:'🤝',type:'Bilatéral',q:'Algeria Belgium bilateral relations'},
+  {label:'Algérie — UE',icon:'🤝',type:'Bilatéral',q:'Algeria European Union partnership'},
+  {label:'Algérie — France',icon:'🤝',type:'Bilatéral',q:'Algeria France relations diplomacy'},
+  {label:'Algérie — OTAN',icon:'🤝',type:'Bilatéral',q:'Algeria NATO Mediterranean dialogue'},
+  {label:'Maroc — UE',icon:'🤝',type:'Bilatéral',q:'Morocco EU agreement fisheries'},
+  {label:'Maroc — France',icon:'🤝',type:'Bilatéral',q:'Morocco France relations Sahara'},
+  // New topics
+  {label:'Action Extérieure UE',icon:'🌐',type:'Institution',q:'EEAS EU external action service'},
+  {label:'Commission Européenne',icon:'⚙️',type:'Institution',q:'European Commission decision regulation'},
+  {label:'Conseil Européen',icon:'🏛️',type:'Institution',q:'European Council summit conclusions'},
+  {label:'Ligue Arabe',icon:'🌙',type:'Organisation',q:'Arab League summit statement'},
+  {label:'Groupe Arabe ONU',icon:'🌙',type:'Organisation',q:'Arab group UN Security Council'},
+  {label:'Union Africaine',icon:'🌍',type:'Organisation',q:'African Union summit statement'},
+  {label:'Groupe Africain ONU',icon:'🌍',type:'Organisation',q:'African group United Nations'},
+  {label:'Gaza & Palestine',icon:'🇵🇸',type:'Crise',q:'Gaza Palestine war ceasefire'},
+  {label:'Ukraine & Russie',icon:'🇺🇦',type:'Crise',q:'Ukraine Russia war peace'},
+  {label:'Zelensky',icon:'🇺🇦',type:'Président',q:'Zelensky Ukraine statement summit'},
+  {label:'CIJ / Cour Internationale',icon:'⚖️',type:'Justice',q:'ICJ International Court Gaza genocide'},
+];
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let curTab='dash';
+const data={};
+let entityMap={},sourceMap={};
+let searchQ='',searchRes=[],searchLoading=false;
+let loadProgress=0,loadTotal=0;
+let refreshTimer=null,lastRefresh=null;
+let acIdx=-1;
+
+function allItems(){return Object.values(data).flatMap(d=>d.items||[])}
+
+// ═══════════════════════════════════
+//  DATA LOADING
+// ═══════════════════════════════════
+async function fetchSection(sec){
+  const id=sec.id;
+  data[id]={items:[],loading:true,loaded:false};
+  const promises=sec.qs.map(([q,hl,gl])=>fetchFeed(GN(q,hl,gl)).catch(()=>[]));
+  const results=await Promise.allSettled(promises);
+  let items=[];
+  results.forEach(r=>{if(r.status==='fulfilled'&&Array.isArray(r.value))items.push(...r.value)});
+  items=items.filter(r=>recent(r.date));
+  items=dedup(items).map(enrich);
+  items=sortP(items).slice(0,30);
+  data[id]={items,loading:false,loaded:true};
+  loadProgress++;
+  const pf=document.getElementById('prog-fill');
+  if(pf&&loadTotal)pf.style.width=Math.round(loadProgress/loadTotal*100)+'%';
+  render();updateNav();
+}
+
+function updateGlobalStats(){
+  entityMap={};sourceMap={};
+  allItems().forEach(r=>{
+    (r._tags||[]).forEach(t=>{entityMap[t]=(entityMap[t]||0)+1});
+    const d=dom(r.url);if(d){
+      if(!sourceMap[d])sourceMap[d]={n:0,s:credOf(r.url).s};
+      sourceMap[d].n++;
+    }
+  });
+  const el=document.getElementById('src-count');
+  if(el)el.textContent=`${allItems().length} articles · ${TOPICS.length+BILATERAL.length+LEADERS.length} sections`;
+}
+
+async function loadAll(){
+  loadProgress=0;
+  loadTotal=TOPICS.length+BILATERAL.length+LEADERS.length;
+  render();updateNav();
+  const ldrP=LEADERS.map(l=>fetchSection(l));
+  await Promise.allSettled(ldrP);
+  const topicP=TOPICS.map(s=>fetchSection(s));
+  await Promise.allSettled(topicP);
+  const bilatP=BILATERAL.map(s=>fetchSection(s));
+  await Promise.allSettled(bilatP);
+  updateGlobalStats();
+  lastRefresh=new Date();
+  render();updateNav();
+  startAutoRefresh();
+}
+
+async function refreshAll(){
+  const btn=document.getElementById('btn-refresh');
+  if(btn){btn.classList.add('loading');btn.querySelector('.ri').textContent='⏳';}
+  loadProgress=0;
+  loadTotal=TOPICS.length+BILATERAL.length+LEADERS.length;
+  const all=[...LEADERS,...TOPICS,...BILATERAL];
+  const promises=all.map(s=>fetchSection(s));
+  await Promise.allSettled(promises);
+  updateGlobalStats();
+  lastRefresh=new Date();
+  if(btn){btn.classList.remove('loading');btn.querySelector('.ri').textContent='🔄';}
+  render();updateNav();
+}
+
+function startAutoRefresh(){
+  if(refreshTimer)clearInterval(refreshTimer);
+  refreshTimer=setInterval(()=>{refreshAll();},REFRESH_INTERVAL);
+}
+
+// ─── Ticker ───
+const TICKER_QS=[
+  // World breaking
+  ['breaking news world today','en','US'],['dernières nouvelles monde aujourd\'hui','fr','FR'],
+  ['breaking news international','en','US'],['actualités internationales dernière heure','fr','FR'],
+  // Belgium
+  ['Belgium breaking news today','en','US'],['Belgique dernières nouvelles aujourd\'hui','fr','BE'],
+  ['Belgium Brussels latest news','en','US'],['Belgique Bruxelles actualités','fr','BE'],
+  ['site:rtbf.be dernières nouvelles','fr','BE'],['site:lesoir.be dernière heure','fr','BE'],
+  // EU
+  ['European Union breaking news today','en','US'],['Union Européenne dernières nouvelles','fr','FR'],
+  ['EU Commission latest announcement','en','US'],['UE Commission dernière annonce','fr','FR'],
+  ['EU Council latest news decision','en','US'],['Conseil européen dernières nouvelles','fr','FR'],
+  ['site:politico.eu breaking','en','US'],['site:euractiv.com latest','en','US'],
+  // NATO
+  ['NATO breaking news today','en','US'],['OTAN dernières nouvelles aujourd\'hui','fr','FR'],
+  ['NATO latest statement Brussels','en','US'],['OTAN dernière déclaration Bruxelles','fr','FR'],
+  // Algeria / Morocco / Sahara
+  ['Algeria breaking news today','en','US'],['Algérie dernières nouvelles','fr','FR'],
+  ['Morocco breaking news today','en','US'],['Maroc dernières nouvelles','fr','FR'],
+  ['Western Sahara latest news','en','US'],['Sahara occidental dernières nouvelles','fr','FR'],
+  // Crises
+  ['Gaza Palestine latest news today','en','US'],['Gaza Palestine dernières nouvelles','fr','FR'],
+  ['Ukraine Russia war latest today','en','US'],['Ukraine Russie guerre dernières nouvelles','fr','FR'],
+];
+async function loadTicker(){
+  let items=[];
+  for(const[q,hl,gl]of TICKER_QS){try{const r=await fetchFeed(GN(q,hl,gl));items.push(...r);}catch{}}
+  items=dedup(items).filter(r=>recent(r.date)).map(enrich);
+  items=sortP(items).slice(0,80);
+  const el=document.getElementById('ticker');if(!el||!items.length)return;
+  const html=items.map(r=>`<span class="ticker-item">${esc(r.title)}</span>`).join('');
+  el.innerHTML=html+html;
+  const speed=Math.max(50,items.length*4);
+  el.style.setProperty('--speed',speed+'s');
+}
+
+// ─── Clocks ───
+function updateClocks(){
+  TZ.forEach((z,i)=>{
+    const now=new Date();
+    const t=document.getElementById('ckt'+i),d=document.getElementById('ckd'+i);
+    if(t)t.textContent=now.toLocaleTimeString('fr-FR',{timeZone:z.z,hour:'2-digit',minute:'2-digit'});
+    if(d)d.textContent=now.toLocaleDateString('fr-FR',{timeZone:z.z,weekday:'short',day:'numeric',month:'short'});
+  });
+}
+
+// ─── Search ───
+async function doSearch(q){
+  if(!q?.trim())return;
+  searchQ=q.trim();searchRes=[];searchLoading=true;
+  curTab='search';render();updateNav();
+  const qs=[
+    [q,'en','US'],[q,'fr','FR'],
+    [q+' Algeria','en','US'],[q+' Algérie Maroc','fr','FR'],
+    [q+' Belgium EU','en','US'],[q+' Belgique UE','fr','FR'],
+  ];
+  let items=[];
+  for(const[sq,hl,gl]of qs){try{const r=await fetchFeed(GN(sq,hl,gl));items.push(...r);}catch{}}
+  searchRes=dedup(items).filter(r=>recent(r.date)).map(enrich);
+  searchRes=sortP(searchRes);
+  searchLoading=false;render();
+}
+
+// ═══════════════════════════════════
+//  SMART AUTOCOMPLETE
+// ═══════════════════════════════════
+function getACSuggestions(q){
+  if(!q||q.length<2)return[];
+  const ql=q.toLowerCase();
+  return AC_DATA.filter(a=>a.label.toLowerCase().includes(ql)||a.type.toLowerCase().includes(ql)||a.q.toLowerCase().includes(ql)).slice(0,8);
+}
+
+function showAC(el,suggestions){
+  let panel=document.getElementById('ac-panel');
+  if(!panel){panel=document.createElement('div');panel.id='ac-panel';panel.className='ac-panel';el.parentElement.appendChild(panel);}
+  if(!suggestions.length){panel.classList.remove('show');return;}
+  let grouped={};
+  suggestions.forEach(s=>{const g=s.type.includes('Dirigeant')||s.type.includes('Président')||s.type.includes('Roi')||s.type.includes('MAE')||s.type.includes('Commission')||s.type.includes('Conseil')||s.type.includes('HR/VP')||s.type.includes('OTAN')?'Personnalités':s.type.includes('Bilatéral')?'Relations':'Thèmes';if(!grouped[g])grouped[g]=[];grouped[g].push(s);});
+  let h='';
+  for(const[group,items]of Object.entries(grouped)){
+    h+=`<div class="ac-group">${group}</div>`;
+    items.forEach((s,i)=>{
+      h+=`<div class="ac-item" data-q="${esc(s.q)}" onclick="selectAC(this)">
+        <span class="aci-icon">${s.icon}</span>
+        <span class="aci-label">${esc(s.label)}</span>
+        <span class="aci-type">${s.type}</span>
+      </div>`;
+    });
+  }
+  panel.innerHTML=h;
+  panel.classList.add('show');
+  acIdx=-1;
+}
+
+window.selectAC=function(el){
+  const q=el.dataset.q;
+  const inp=document.getElementById('dsi');
+  if(inp)inp.value=el.querySelector('.aci-label').textContent;
+  const panel=document.getElementById('ac-panel');
+  if(panel)panel.classList.remove('show');
+  doSearch(q);
+};
+
+function hideAC(){setTimeout(()=>{const p=document.getElementById('ac-panel');if(p)p.classList.remove('show');},200);}
+
+function navigateAC(e){
+  const panel=document.getElementById('ac-panel');
+  if(!panel||!panel.classList.contains('show'))return;
+  const items=panel.querySelectorAll('.ac-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('active',i===acIdx));}
+  else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,0);items.forEach((it,i)=>it.classList.toggle('active',i===acIdx));}
+  else if(e.key==='Enter'&&acIdx>=0){e.preventDefault();items[acIdx].click();}
+}
+
+// ═══════════════════════════════════
+//  RENDERING
+// ═══════════════════════════════════
+function niHTML(r){
+  const c=credOf(r.url),d=r.source||dom(r.url);
+  return`<a href="${esc(r.url)}" target="_blank" rel="noopener" class="ni">
+  <div class="ni-top"><span class="ni-dot"></span><span class="ni-src">${esc(d)}</span><span class="ni-cr ${c.c}">${c.t}·${c.s}</span><span class="ni-time">${ago(r.date)}</span></div>
+  <div class="ni-title">${esc(r.title)}</div>
+  ${r.desc?'<div class="ni-desc">'+esc(r.desc.slice(0,130))+'</div>':''}
+  ${r._tags?.length?'<div class="ni-tags">'+r._tags.map(t=>'<span class="ni-tag">'+t+'</span>').join('')+'</div>':''}
+  </a>`;
+}
+
+// ─── Nav ───
+function updateNav(){
+  const el=document.getElementById('tabs');
+  let h=`<button class="tab${curTab==='dash'?' on':''}" data-id="dash">📊 Tableau de Bord</button>`;
+  h+=`<div class="tab-sep"></div>`;
+  h+=`<button class="tab${curTab==='leaders'?' on':''}" data-id="leaders">👔 Dirigeants</button>`;
+  let lastGrp='';
+  TOPICS.forEach(s=>{
+    if(s.grp!==lastGrp){
+      h+='<div class="tab-sep"></div>';
+      const g=NAV_GROUPS.find(g=>g.id===s.grp);
+      if(g)h+=`<span class="tab-grp">${g.label}</span>`;
+      lastGrp=s.grp;
+    }
+    const cnt=data[s.id]?.items?.length||0;
+    h+=`<button class="tab${curTab===s.id?' on':''}" data-id="${s.id}">${s.icon} ${s.name}${cnt?' <span class="n">('+cnt+')</span>':''}</button>`;
+  });
+  h+='<div class="tab-sep"></div>';
+  h+=`<button class="tab${curTab==='bilat'?' on':''}" data-id="bilat">🤝 Bilatéral</button>`;
+  h+='<div class="tab-sep"></div>';
+  h+=`<button class="tab${curTab==='search'?' on':''}" data-id="search">🔍 Recherche</button>`;
+  el.innerHTML=h;
+  el.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{curTab=b.dataset.id;render();updateNav();}));
+}
+
+function render(){
+  const p=document.getElementById('main');
+  ({dash:vDash,leaders:vLeaders,bilat:vBilat,search:vSearch}[curTab]||vTopic)(p);
+}
+
+// ═══════ DASHBOARD ═══════
+function vDash(p){
+  updateGlobalStats();
+  const all=allItems();
+  const srcs=new Set(all.map(r=>dom(r.url))).size;
+  const refreshInfo=lastRefresh?`Dernière MàJ: ${lastRefresh.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} · Auto: 11min`:'Chargement initial...';
+
+  let h='';
+  if(loadProgress<loadTotal){
+    h+=`<div class="prog"><div class="prog-fill" id="prog-fill" style="width:${Math.round(loadProgress/loadTotal*100)}%"></div></div>`;
+  }
+  // Clocks
+  h+='<div class="clocks" style="margin-bottom:14px">';
+  TZ.forEach((z,i)=>{h+=`<div class="ck"><div class="ck-f">${z.f}</div><div class="ck-c">${z.c}</div><div class="ck-t" id="ckt${i}">--:--</div><div class="ck-d" id="ckd${i}"></div></div>`;});
+  h+='</div>';
+  // Stats
+  h+=`<div class="stats">
+    <div class="st"><div class="st-n" style="color:var(--v)">${all.length}</div><div class="st-l">Articles 72h</div></div>
+    <div class="st"><div class="st-n" style="color:var(--b)">${TOPICS.length+BILATERAL.length}</div><div class="st-l">Sections</div></div>
+    <div class="st"><div class="st-n">${srcs}</div><div class="st-l">Sources</div></div>
+    <div class="st"><div class="st-n" style="color:var(--cyan)">${LEADERS.length}</div><div class="st-l">Dirigeants</div></div>
+  </div>`;
+  // Refresh info
+  h+=`<div style="font-size:11px;color:var(--t4);font-family:var(--fm);margin-bottom:16px;display:flex;align-items:center;gap:8px"><span class="hdr-dot" style="width:5px;height:5px"></span> ${refreshInfo}</div>`;
+  // Leaders grid
+  h+=`<div class="sec-hdr"><h2>👔 Personnalités Suivies</h2><p>${LEADERS.length} dirigeants · Flux en temps réel</p></div>`;
+  h+='<div class="ldr-grid">';
+  LEADERS.forEach(l=>{
+    const d=data[l.id]||{items:[]};
+    const latest=d.items[0];
+    const h24=d.items.filter(r=>{const h=(Date.now()-new Date(r.date||0).getTime())/3600000;return h<24;}).length;
+    h+=`<div class="ldr-card" style="cursor:pointer" onclick="curTab='leaders';render();updateNav();setTimeout(()=>document.getElementById('ldr_${l.id}')?.scrollIntoView({behavior:'smooth',block:'start'}),100)">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${l.accent}"></div>
+      <div class="role" style="color:${l.color}">${l.role}</div>
+      <div class="name">${l.name}</div>
+      <div class="org">${l.org}</div>
+      ${latest?`<div style="font-size:12px;color:var(--t2);line-height:1.4;border-top:1px solid var(--brd);padding-top:8px;margin-top:8px">${esc(latest.title).slice(0,90)}${latest.title.length>90?'...':''}</div><div style="font-size:10px;color:var(--t4);margin-top:3px;font-family:var(--fm)">${ago(latest.date)} · ${dom(latest.url)}</div>`:'<div style="font-size:11px;color:var(--t4);margin-top:8px"><span class="spinner"></span> Chargement...</div>'}
+      <div class="stat">
+        <div class="stat-item"><div class="stat-n" style="color:${l.color}">${d.items.length}</div><div class="stat-l">Articles</div></div>
+        <div class="stat-item"><div class="stat-n">${h24}</div><div class="stat-l">24h</div></div>
+      </div>
+    </div>`;
+  });
+  h+='</div>';
+  // Smart Search
+  h+=`<div class="srch-wrap"><div class="srch"><span class="srch-icon">🔍</span><input id="dsi" placeholder="Rechercher — tapez un nom, un pays, un sujet..." autocomplete="off"><button onclick="doSearch(document.getElementById('dsi').value)">RECHERCHER</button></div></div>`;
+  // Split layout
+  h+='<div class="split2">';
+  // Left: flux
+  const pi=sortP([...all]).slice(0,30);
+  h+=`<div><div class="cd"><div class="cd-h"><div class="cd-t">🕐 Flux Chronologique</div><div class="cd-c">${pi.length} articles · Plus récents en premier</div></div><div class="cd-body">`;
+  if(!pi.length)h+='<div class="ld"><span class="spinner"></span> Chargement en cours...</div>';
+  else pi.forEach(r=>{h+=niHTML(r)});
+  h+='</div></div></div>';
+  // Right
+  h+='<div class="col">';
+  h+=`<div class="cd"><div class="cd-h"><div class="cd-t">🏷️ Entités</div></div><div style="padding:12px 16px;display:flex;gap:5px;flex-wrap:wrap">`;
+  Object.entries(entityMap).sort((a,b)=>b[1]-a[1]).slice(0,14).forEach(([n,c])=>{
+    h+=`<span class="pill" onclick="doSearch('${esc(n)}')">${esc(n)} <span class="n">${c}</span></span>`;
+  });
+  h+='</div></div>';
+  h+=`<div class="cd"><div class="cd-h"><div class="cd-t">📡 Top Sources</div><div class="cd-c">${srcs}</div></div><div style="padding:8px 14px">`;
+  Object.entries(sourceMap).sort((a,b)=>b[1].s-a[1].s).slice(0,10).forEach(([d,info])=>{
+    const c=info.s>=90?'var(--v)':info.s>=75?'var(--b)':'var(--a)';
+    h+=`<div class="sr"><div class="sr-d">${esc(d)}</div><div class="sr-s" style="color:${c}">${info.s}</div><div class="sr-n">${info.n}</div></div>`;
+  });
+  h+='</div></div>';
+  h+='</div></div>';
+  p.innerHTML=h;
+  // Bind smart search
+  const inp=document.getElementById('dsi');
+  if(inp){
+    inp.addEventListener('input',e=>{showAC(inp,getACSuggestions(e.target.value));});
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&acIdx<0)doSearch(e.target.value);
+      else navigateAC(e);
+    });
+    inp.addEventListener('blur',hideAC);
+  }
+}
+
+// ═══════ LEADERS VIEW ═══════
+function vLeaders(p){
+  let h=`<div class="sec-hdr"><h2>👔 Tableau des Dirigeants</h2><p>${LEADERS.length} personnalités suivies · Actualités en temps réel · Mise à jour auto. toutes les 11 min</p></div>`;
+  h+='<div class="ldr-grid">';
+  LEADERS.forEach(l=>{
+    const d=data[l.id]||{items:[]};
+    const h24=d.items.filter(r=>{const h=(Date.now()-new Date(r.date||0).getTime())/3600000;return h<24;}).length;
+    h+=`<div class="ldr-card" onclick="document.getElementById('ldr_${l.id}')?.scrollIntoView({behavior:'smooth'})">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${l.accent}"></div>
+      <div class="role" style="color:${l.color}">${l.role}</div>
+      <div class="name">${l.name}</div>
+      <div class="org">${l.org}</div>
+      <div class="stat">
+        <div class="stat-item"><div class="stat-n" style="color:${l.color}">${d.items.length}</div><div class="stat-l">Articles</div></div>
+        <div class="stat-item"><div class="stat-n">${h24}</div><div class="stat-l">24h</div></div>
+      </div>
+    </div>`;
+  });
+  h+='</div>';
+  LEADERS.forEach(l=>{
+    const d=data[l.id]||{items:[],loading:false};
+    h+=`<div id="ldr_${l.id}" class="cd" style="border-left:3px solid ${l.color}">
+      <div class="cd-h"><div class="cd-t">${l.name} — ${l.role}</div><div class="cd-c">${l.org} · ${d.items.length} articles</div></div><div class="cd-body">`;
+    if(d.loading)h+='<div class="ld"><span class="spinner"></span> Recherche en cours...</div>';
+    else if(!d.items.length)h+='<div class="empty">Aucun article récent</div>';
+    else d.items.forEach(r=>{h+=niHTML(r)});
+    h+='</div></div>';
+  });
+  p.innerHTML=h;
+}
+
+// ═══════ TOPIC VIEW ═══════
+function vTopic(p){
+  const sec=TOPICS.find(s=>s.id===curTab);
+  if(!sec)return;
+  const d=data[sec.id]||{items:[],loading:false};
+  let h=`<div class="sec-hdr"><h2>${sec.icon} ${sec.name}</h2><p>${d.items.length} articles · ${sec.qs.length} requêtes</p></div>`;
+  h+=`<div class="cd"><div class="cd-body">`;
+  if(d.loading)h+='<div class="ld"><span class="spinner"></span> Recherche en cours...</div>';
+  else if(!d.items.length)h+=`<div class="empty">Aucun article récent<br><button class="pill on" onclick="fetchSection(TOPICS.find(s=>s.id==='${sec.id}'));render()" style="margin-top:10px">🔄 Recharger</button></div>`;
+  else d.items.forEach(r=>{h+=niHTML(r)});
+  h+='</div></div>';
+  p.innerHTML=h;
+}
+
+// ═══════ BILATERAL VIEW ═══════
+let bilatFilter='all';
+function vBilat(p){
+  let h=`<div class="sec-hdr"><h2>🤝 Relations Bilatérales</h2><p>${BILATERAL.length} dossiers · Suivi des relations diplomatiques et économiques</p></div>`;
+  h+='<div class="pills" id="bpills">';
+  const filters=[['all','📂 Tous'],['dz','🇩🇿 Algérie'],['ma','🇲🇦 Maroc'],['sah','🏜️ Sahara'],['eco','💶 Économie']];
+  filters.forEach(([k,l])=>{h+=`<span class="pill${bilatFilter===k?' on':''}" onclick="bilatFilter='${k}';render()">${l}</span>`;});
+  h+='</div>';
+  const secs=bilatFilter==='all'?BILATERAL:BILATERAL.filter(s=>s.cat===bilatFilter);
+  h+='<div class="bilat-grid">';
+  secs.forEach(sec=>{
+    const d=data[sec.id]||{items:[],loading:false};
+    h+=`<div class="cd"><div class="cd-h"><div class="cd-t">${sec.icon} ${sec.name}</div><div class="cd-c">${d.items.length} articles</div></div><div class="cd-body" style="max-height:300px">`;
+    if(d.loading)h+='<div class="ld"><span class="spinner"></span></div>';
+    else if(!d.items.length)h+='<div class="empty">Aucun article récent</div>';
+    else d.items.slice(0,5).forEach(r=>{h+=niHTML(r)});
+    h+='</div></div>';
+  });
+  h+='</div>';
+  p.innerHTML=h;
+}
+
+// ═══════ SEARCH VIEW ═══════
+function vSearch(p){
+  let h=`<div class="sec-hdr"><h2>🔍 Recherche Intelligente</h2><p>Recherchez parmi toutes les sources — suggestions prédictives activées</p></div>`;
+  h+=`<div class="srch-wrap"><div class="srch"><span class="srch-icon">🔍</span><input id="dsi" value="${esc(searchQ)}" placeholder="Tapez un nom, un pays, un sujet..." autocomplete="off"><button onclick="doSearch(document.getElementById('dsi').value)">RECHERCHER</button></div></div>`;
+  // Quick pills
+  h+='<div class="pills">';
+  ['Tebboune','Attaf','De Wever','Prévot','Von der Leyen','Sahara','OTAN','Sonatrach','Mohammed VI','Bourita','Costa','Kallas','Rutte','Gaza','Ukraine','Ligue Arabe','Union Africaine','Commission UE','Macron'].forEach(q=>{
+    h+=`<span class="pill" onclick="document.getElementById('dsi').value='${q}';doSearch('${q}')">${q}</span>`;
+  });
+  h+='</div>';
+  if(searchLoading){
+    h+='<div class="ld"><span class="spinner"></span> Recherche en cours pour "'+esc(searchQ)+'"...</div>';
+  }else if(searchRes.length){
+    h+=`<div style="font-size:12px;color:var(--t3);margin-bottom:12px;font-family:var(--fm)">${searchRes.length} résultats pour "${esc(searchQ)}" · ${new Set(searchRes.map(r=>dom(r.url))).size} sources</div>`;
+    h+='<div class="cd"><div class="cd-body">';
+    searchRes.forEach(r=>{h+=niHTML(r)});
+    h+='</div></div>';
+  }else if(searchQ){
+    h+=`<div class="empty">Aucun résultat pour "${esc(searchQ)}"</div>`;
+  }else{
+    h+='<div class="empty" style="padding:50px">🛰️ Recherche prête — commencez à taper pour des suggestions intelligentes</div>';
+  }
+  p.innerHTML=h;
+  const inp=document.getElementById('dsi');
+  if(inp){
+    inp.addEventListener('input',e=>{showAC(inp,getACSuggestions(e.target.value));});
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&acIdx<0)doSearch(e.target.value);
+      else navigateAC(e);
+    });
+    inp.addEventListener('blur',hideAC);
+    inp.focus();
+  }
+}
+
+// ═══════════════════════════════════
+//  INIT
+// ═══════════════════════════════════
+render();updateNav();loadAll();loadTicker();
+setInterval(updateClocks,1000);updateClocks();
+setInterval(loadTicker,5*60000);
+</script>
+</body>
+</html>
